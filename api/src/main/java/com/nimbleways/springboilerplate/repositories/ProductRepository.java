@@ -7,7 +7,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface ProductRepository extends JpaRepository<Product, UUID> {
-    Optional<Product> findById(Long productId);
 
     Optional<Product> findFirstByName(String name);
+
+    /** Locks shared stock in identifier order until the processing transaction finishes. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Order o join o.items p where o.id = :orderId order by p.id")
+    List<Product> findAllForOrderForUpdate(@Param("orderId") Long orderId);
 }
